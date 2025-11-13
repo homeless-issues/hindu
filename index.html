@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hinduismen – Quiz</title>
+<style>
+  body {
+    font-family: "Segoe UI", sans-serif;
+    background: linear-gradient(to bottom right, #fff4d6, #d4a373);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+    margin: 0;
+  }
+
+  .quiz-box {
+    background-color: #fff8e1;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    padding: 40px;
+    text-align: center;
+    max-width: 550px;
+  }
+
+  h1 {
+    color: #6b4e16;
+  }
+
+  #score {
+    font-weight: bold;
+    color: #4b3b09;
+    margin-bottom: 10px;
+  }
+
+  .options {
+    margin-top: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  button.option {
+    background-color: #8b5e3c;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    padding: 10px;
+    cursor: pointer;
+    font-size: 1em;
+    transition: 0.3s;
+  }
+
+  button.option:hover {
+    background-color: #a47148;
+  }
+
+  .feedback {
+    margin-top: 20px;
+    font-weight: bold;
+    color: #333;
+  }
+
+  #nextBtn, #restartBtn {
+    margin-top: 20px;
+    background-color: #6b4e16;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    padding: 10px 20px;
+    cursor: pointer;
+    display: none;
+  }
+
+  #nextBtn:hover, #restartBtn:hover {
+    background-color: #8b5e3c;
+  }
+</style>
+</head>
+<body>
+
+<div class="quiz-box">
+  <h1 id="term">Laster spørsmål...</h1>
+  <div id="score">Poeng: 0</div>
+  <div class="options" id="options"></div>
+  <div class="feedback" id="feedback"></div>
+  <button id="nextBtn" onclick="nextQuestion()">Neste</button>
+  <button id="restartBtn" onclick="restartQuiz()">Start på nytt</button>
+</div>
+
+<script>
+const terms = [
+  {term: "Brahman", def: "Den guddommelige kraften eller verdenssjelen som finnes i alt."},
+  {term: "Atman", def: "Menneskets egen sjel, som er en del av Brahman."},
+  {term: "Samsara", def: "Gjenfødelsens sirkel – livet, døden og gjenfødelsen."},
+  {term: "Karma", def: "Loven om handling og konsekvens. Gode handlinger gir gode følger."},
+  {term: "Moksha", def: "Frigjøring fra gjenfødelsens sirkel. Forening med Brahman."},
+  {term: "Brahma", def: "Skaperen."},
+  {term: "Vishnu", def: "Opprettholderen – beskytter verden."},
+  {term: "Shiva", def: "Ødeleggeren og gjenføderen."},
+  {term: "Devi / Shakti", def: "Gudinnen, den kvinnelige kraften i universet."},
+  {term: "Ganesha", def: "Gud med elefanthode; fjerner hindringer."},
+  {term: "Krishna og Rama", def: "Kjente avatarer (inkarnasjoner) av Vishnu."},
+  {term: "Puja", def: "En tilbedelseshandling – ofring av blomster, røkelse, lys og mat til gudene."},
+  {term: "Mantra", def: "Hellige ord eller lyder brukt i bønn og meditasjon."},
+  {term: "Yoga", def: "En praksis for å oppnå indre ro og nærhet til det guddommelige."},
+  {term: "Ahimsa", def: "Ingen vold – respekt for alt levende."},
+  {term: "Dharma", def: "Plikt, lov eller moralsk orden – hvordan man bør leve rett."}
+];
+
+let used = [];
+let currentQuestion = null;
+let score = 0;
+
+function randomItem(arr, except=null) {
+  let item;
+  do {
+    item = arr[Math.floor(Math.random() * arr.length)];
+  } while (item === except);
+  return item;
+}
+
+function loadQuestion() {
+  if (used.length === terms.length) {
+    showFinalResult();
+    return;
+  }
+
+  // velg et nytt spørsmål som ikke er brukt
+  do {
+    currentQuestion = terms[Math.floor(Math.random() * terms.length)];
+  } while (used.includes(currentQuestion));
+
+  used.push(currentQuestion);
+
+  const correct = currentQuestion.def;
+  const wrong1 = randomItem(terms, currentQuestion).def;
+  const wrong2 = randomItem(terms, currentQuestion).def;
+
+  const options = [correct, wrong1, wrong2].sort(() => Math.random() - 0.5);
+
+  document.getElementById("term").textContent = currentQuestion.term;
+  const optionsDiv = document.getElementById("options");
+  optionsDiv.innerHTML = "";
+
+  options.forEach(opt => {
+    const btn = document.createElement("button");
+    btn.textContent = opt;
+    btn.className = "option";
+    btn.onclick = () => checkAnswer(opt, correct, btn);
+    optionsDiv.appendChild(btn);
+  });
+
+  document.getElementById("feedback").textContent = "";
+  document.getElementById("nextBtn").style.display = "none";
+  document.getElementById("restartBtn").style.display = "none";
+  document.getElementById("score").textContent = "Poeng: " + score;
+}
+
+function checkAnswer(selected, correct, btn) {
+  const buttons = document.querySelectorAll(".option");
+  buttons.forEach(b => b.disabled = true);
+
+  if (selected === correct) {
+    btn.style.backgroundColor = "#4CAF50";
+    document.getElementById("feedback").textContent = "✅ Riktig!";
+    score++;
+  } else {
+    btn.style.backgroundColor = "#e74c3c";
+    document.getElementById("feedback").textContent = "❌ Feil. Riktig svar: " + correct;
+  }
+
+  document.getElementById("score").textContent = "Poeng: " + score;
+  document.getElementById("nextBtn").style.display = "inline-block";
+}
+
+function nextQuestion() {
+  loadQuestion();
+}
+
+function showFinalResult() {
+  document.getElementById("term").textContent = "🎉 Du har fullført quizen!";
+  document.getElementById("options").innerHTML = "";
+  document.getElementById("feedback").innerHTML = `Du fikk <strong>${score}</strong> av ${terms.length} riktige! 🌟`;
+  document.getElementById("nextBtn").style.display = "none";
+  document.getElementById("restartBtn").style.display = "inline-block";
+}
+
+function restartQuiz() {
+  used = [];
+  score = 0;
+  loadQuestion();
+}
+
+loadQuestion();
+</script>
+
+</body>
+</html>
